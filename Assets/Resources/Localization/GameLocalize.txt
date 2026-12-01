@@ -38,7 +38,11 @@
 				"menu_profile_descr_2":"Меню профиля",
 				"menu_btn_create_profile":"Создать профиля",
 				"menu_btn_back":"Назад",
-				"menu_btn_bedroom":"Спальня"
+				"menu_btn_bedroom":"Спальня",
+				"menu_btn_delete_profile":"Удалить профиль",
+				"menu_btn_select_profile":"Выбрать профиль",
+				"menu_cur_profile":"Список профилей",
+				"text_enter_new_profile":"Новый профиль"
 			}
 		},
 	"English":
@@ -55,7 +59,11 @@
 				"menu_profile_descr_2":"Menu profile",
 				"menu_btn_create_profile":"Create profile",
 				"menu_btn_back":"Back",
-				"menu_btn_bedroom":"Bedroom"
+				"menu_btn_bedroom":"Bedroom",
+				"menu_btn_delete_profile":"Drlete profile",
+				"menu_btn_select_profile":"Select profile",
+				"menu_cur_profile":"List profile",
+				"text_enter_new_profile":"New profile"
 			}
 		}
 	}
