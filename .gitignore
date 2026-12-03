@@ -100,3 +100,5 @@ InitTestScene*.unity*
 
 # User Edit.
 ProjectSettings/ProjectVersion.txt
+/Saves
+Saves/PlayersProfiles.bin

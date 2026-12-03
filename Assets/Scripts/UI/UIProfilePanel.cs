@@ -11,13 +11,14 @@ public class UIProfilePanel : MonoBehaviour
 	[SerializeField] private TMP_Text selectedText;
 	[SerializeField] private Transform content;
 	[SerializeField] private UIProfilePlayerItem profileItemPrefab;
-	private List<PlayerProfile> playersProfiles;
+	private List<PlayerProfile> playersProfiles = new List<PlayerProfile>();
 	private PlayerProfile curPlayer = null;
 	private UIProfilePlayerItem curPlayerItem = null;
 	private string dataPath = Application.dataPath + "/../Saves";
-	string key = "PlayersProfiles.json";
-	string keyBin = "PlayersProfiles.bin";
-	private bool isBinary = true;
+	//private string key = "PlayersProfiles.json";
+	private string key = "ProfileData.json";
+	private string keyBin = "ProfileData.bin";
+	private bool isBinary = false;
 
 	void Start()
 	{
@@ -33,11 +34,11 @@ public class UIProfilePanel : MonoBehaviour
 		}
 		ShowProfiles();
 
-		string originalName = "Gigman_Robots_Game";
-		string encryptedName = TextEncryptor.Encrypt(originalName);
-		Debug.Log("Зашифровано: " + encryptedName);
-		string decryptedName = TextEncryptor.Decrypt(encryptedName);
-		Debug.Log("Расшифровано: " + decryptedName);
+		//string originalName = "Gigman_Robots_Game";
+		//string encryptedName = TextEncryptor.Encrypt(originalName);
+		//Debug.Log("Зашифровано: " + encryptedName);
+		//string decryptedName = TextEncryptor.Decrypt(encryptedName);
+		//Debug.Log("Расшифровано: " + decryptedName);
 	}
 
 	void Update()
@@ -61,26 +62,40 @@ public class UIProfilePanel : MonoBehaviour
 
 	private void GetProfilesText()
 	{
-		// Путь к файлу
-		string playersProfilesStr;
-		string filePath = Path.Combine(dataPath, key);
-		using (StreamReader reader = new(filePath))
+		string[] directories = Directory.GetDirectories(dataPath);
+
+		foreach (string dirPath in directories)
 		{
-			playersProfilesStr = reader.ReadToEnd();
+			string folderName = Path.GetFileName(dirPath);
+			//Debug.Log($"Папка: {folderName} | Полный путь: {dirPath}");
+			string patchPlayer = Path.Combine(dataPath, folderName);
+			string playerProfileStr;
+			string filePath = Path.Combine(patchPlayer, key);
+			using (StreamReader reader = new(filePath))
+			{
+				playerProfileStr = reader.ReadToEnd();
+			}
+			var playerProfile = DeserializeProfileData(playerProfileStr);
+			playersProfiles.Add(playerProfile);
 		}
-		DeserializeProfilesData(playersProfilesStr);
 	}
 
 	public void SetProfilesText()
 	{
-		string playersProfilesStr = JsonConvert.SerializeObject(playersProfiles);
-		// Путь к файлу
-		string filePath = Path.Combine(dataPath, key);
-
-		// Текстовый файл
-		using (StreamWriter writer = new(filePath))
+		foreach (var item in playersProfiles)
 		{
-			writer.Write(playersProfilesStr);
+			string patchPlayer = dataPath + "/Profile_" + item.PlayerName;
+			if (!Directory.Exists(patchPlayer))
+			{
+				Directory.CreateDirectory(patchPlayer);
+			}
+			string playersProfileStr = JsonConvert.SerializeObject(item);
+			string filePath = Path.Combine(patchPlayer, key);
+			// Текстовый файл
+			using (StreamWriter writer = new(filePath))
+			{
+				writer.Write(playersProfileStr);
+			}
 		}
 	}
 	private void GetProfilesBinary()
@@ -135,14 +150,14 @@ public class UIProfilePanel : MonoBehaviour
 			Directory.CreateDirectory(dataPath);
 		}
 		// Путь к файлу
-		string filePath = Path.Combine(dataPath, key);
-		if (!File.Exists(filePath))
-		{
-			Debug.LogWarning("Файл сохранения не найден. Создаем новый профиль.");
-			// Cоздаем файл с данными по умолчанию
-			File.WriteAllText(filePath, "");
-			return;
-		}
+		//string filePath = Path.Combine(dataPath, key);
+		//if (!File.Exists(filePath))
+		//{
+		//	Debug.LogWarning("Файл сохранения не найден. Создаем новый профиль.");
+		//	// Cоздаем файл с данными по умолчанию
+		//	File.WriteAllText(filePath, "");
+		//	return;
+		//}
 	}
 
 	private void CheckProfilesBinaryData()
@@ -180,6 +195,21 @@ public class UIProfilePanel : MonoBehaviour
 		}
 	}
 
+	private PlayerProfile DeserializeProfileData(string data)
+	{
+		PlayerProfile profile;
+
+		if (data != "")
+		{
+			profile = JsonConvert.DeserializeObject<PlayerProfile>(data);
+		}
+		else
+		{
+			profile = new PlayerProfile();
+		}
+		return profile;
+	}
+
 	public void CreateProfile()
 	{
 		if (inputField.text == "")
@@ -196,6 +226,8 @@ public class UIProfilePanel : MonoBehaviour
 		newItemPrefab.SetData(curPlayer);
 		newItemPrefab.gameObject.SetActive(true);
 		selectedText.text = $"Текущий игрок: {curPlayer.PlayerName}";
+		string patchPlayer = dataPath + "/Profile_" + curPlayer.PlayerName;
+		ScreenshotTaker.TakeScreenshot(patchPlayer, "Screenshot_1.png");
 		//ShowProfiles();
 	}
 
