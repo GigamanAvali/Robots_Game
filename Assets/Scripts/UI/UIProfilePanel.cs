@@ -67,7 +67,7 @@ public class UIProfilePanel : MonoBehaviour
 		foreach (string dirPath in directories)
 		{
 			string folderName = Path.GetFileName(dirPath);
-			//Debug.Log($"Папка: {folderName} | Полный путь: {dirPath}");
+			Debug.Log($"Папка: {folderName} | Полный путь: {dirPath}");
 			string patchPlayer = Path.Combine(dataPath, folderName);
 			string playerProfileStr;
 			string filePath = Path.Combine(patchPlayer, key);
@@ -75,7 +75,7 @@ public class UIProfilePanel : MonoBehaviour
 			{
 				playerProfileStr = reader.ReadToEnd();
 			}
-			var playerProfile = DeserializeProfileData(playerProfileStr);
+			PlayerProfile playerProfile = DeserializeProfileData(playerProfileStr);
 			playersProfiles.Add(playerProfile);
 		}
 	}
