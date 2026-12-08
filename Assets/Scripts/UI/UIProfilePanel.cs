@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using System.IO;
+using UnityEngine.UI;
+using System;
 
 public class UIProfilePanel : MonoBehaviour
 {
@@ -11,7 +13,11 @@ public class UIProfilePanel : MonoBehaviour
 	[SerializeField] private TMP_Text selectedText;
 	[SerializeField] private Transform content;
 	[SerializeField] private UIProfilePlayerItem profileItemPrefab;
+	[SerializeField] private UIMessagePanel messagePanel;
+	[SerializeField] private Button buttonSelectProfile;
+	[SerializeField] private Button buttonDeleteProfile;
 	private List<PlayerProfile> playersProfiles = new List<PlayerProfile>();
+	private List<UIProfilePlayerItem> playersProfilesItems = new List<UIProfilePlayerItem>();
 	private PlayerProfile curPlayer = null;
 	private UIProfilePlayerItem curPlayerItem = null;
 	private string dataPath = Application.dataPath + "/../Saves";
@@ -67,7 +73,7 @@ public class UIProfilePanel : MonoBehaviour
 		foreach (string dirPath in directories)
 		{
 			string folderName = Path.GetFileName(dirPath);
-			Debug.Log($"Папка: {folderName} | Полный путь: {dirPath}");
+			//Debug.Log($"Папка: {folderName} | Полный путь: {dirPath}");
 			string patchPlayer = Path.Combine(dataPath, folderName);
 			string playerProfileStr;
 			string filePath = Path.Combine(patchPlayer, key);
@@ -212,8 +218,11 @@ public class UIProfilePanel : MonoBehaviour
 
 	public void CreateProfile()
 	{
-		if (inputField.text == "")
+		if (string.IsNullOrWhiteSpace(inputField.text))
+		{
+			messagePanel.Show("Неверное имя", "Имя игрока не может быть пустым или состоять только из пробелов!");
 			return;
+		}
 		curPlayer = new PlayerProfile();
 		curPlayer.PlayerName = inputField.text;
 		playersProfiles.Add(curPlayer);
@@ -221,14 +230,40 @@ public class UIProfilePanel : MonoBehaviour
 			SetProfilesBinary();
 		else
 			SetProfilesText();
-
-		var newItemPrefab = Instantiate(profileItemPrefab, content);
-		newItemPrefab.SetData(curPlayer);
-		newItemPrefab.gameObject.SetActive(true);
+		CreatePlayerProfileItem(curPlayer);
 		selectedText.text = $"Текущий игрок: {curPlayer.PlayerName}";
 		string patchPlayer = dataPath + "/Profile_" + curPlayer.PlayerName;
 		ScreenshotTaker.TakeScreenshot(patchPlayer, "Screenshot_1.png");
 		//ShowProfiles();
+	}
+	public void SureForDeleteProfile()
+	{
+		messagePanel.Show("Удаление профиля", 
+		$"Вы уверены что хотите удалить профиль игрока {curPlayerItem.Profile.PlayerName}",
+		(success) =>
+		{
+			if (success)
+				DeleteProfile();
+		});
+	}
+
+	private void DeleteProfile()
+	{
+		PlayerProfile itemForDelete = null;
+		foreach (var item in playersProfiles)
+		{
+			if (curPlayerItem.Profile.PlayerName == item.PlayerName)
+			{
+				itemForDelete = item;
+				break;
+			}
+		}
+		curPlayerItem.gameObject.SetActive(false);
+		playersProfiles.Remove(itemForDelete);
+		DeleteSavesFolder();
+		buttonSelectProfile.interactable = false;
+		buttonDeleteProfile.interactable = false;
+
 	}
 
 	private void ShowProfiles()
@@ -236,9 +271,7 @@ public class UIProfilePanel : MonoBehaviour
 		string lastCurPlayerName = PlayerPrefs.GetString("LastPlayer", "");
 		foreach (var item in playersProfiles)
 		{
-			var newItemPrefab = Instantiate(profileItemPrefab, content);
-			newItemPrefab.SetData(item);
-			newItemPrefab.gameObject.SetActive(true);
+			CreatePlayerProfileItem(item);
 			if (lastCurPlayerName == "")
 			{
 				curPlayer = item;
@@ -255,11 +288,48 @@ public class UIProfilePanel : MonoBehaviour
 	public void SetPlayerProfileItem(UIProfilePlayerItem item)
 	{
 		curPlayerItem = item;
+		buttonSelectProfile.interactable = true;
+		buttonDeleteProfile.interactable = true;
 	}
 
-	public void SelectPlayerProfileItem()
+	public void SelectProfile()
 	{
 		curPlayer = curPlayerItem.Profile;
 		PlayerPrefs.SetString("LastPlayer", curPlayer.PlayerName);
+		selectedText.text = $"Текущий игрок: {curPlayer.PlayerName}";
+	}
+
+	private void CreatePlayerProfileItem(PlayerProfile item)
+	{
+		var newItemPrefab = Instantiate(profileItemPrefab, content);
+		newItemPrefab.SetData(item);
+		newItemPrefab.gameObject.SetActive(true);
+		playersProfilesItems.Add(newItemPrefab);
+	}
+	private void DeleteSavesFolder()
+	{
+		string patchPlayer = dataPath + "/Profile_" + curPlayerItem.Profile.PlayerName;
+		if (!Directory.Exists(patchPlayer))
+		{
+			Debug.LogWarning("Папка не найдена: " + patchPlayer);
+			return;
+		}
+
+		try
+		{
+			// 2. Второй параметр (true) удаляет папку вместе со всеми файлами и подпапками
+			Directory.Delete(patchPlayer, true);
+			Debug.Log("Папка и все её файлы успешно удалены.");
+		}
+		catch (IOException e)
+		{
+			// Возникнет, если какой-то файл из папки сейчас открыт в другом потоке или программе
+			Debug.LogError("Не удалось удалить папку, один из файлов занят: " + e.Message);
+		}
+		catch (UnauthorizedAccessException e)
+		{
+			// Возникнет, если нет прав доступа или на файле стоит атрибут "Только для чтения" (ReadOnly)
+			Debug.LogError("Нет прав на удаление папки: " + e.Message);
+		}
 	}
 }
