@@ -218,13 +218,19 @@ public class UIProfilePanel : MonoBehaviour
 
 	public void CreateProfile()
 	{
-		if (string.IsNullOrWhiteSpace(inputField.text))
+		string newName = inputField.text;
+		if (string.IsNullOrWhiteSpace(newName))
 		{
 			messagePanel.Show("Неверное имя", "Имя игрока не может быть пустым или состоять только из пробелов!");
 			return;
 		}
+		if (HaveProfileName(newName))
+		{
+			messagePanel.Show("Неверное имя", $"Игрок с именем {newName} уже существует!");
+			return;
+		}
 		curPlayer = new PlayerProfile();
-		curPlayer.PlayerName = inputField.text;
+		curPlayer.PlayerName = newName;
 		playersProfiles.Add(curPlayer);
 		if (isBinary)
 			SetProfilesBinary();
@@ -236,6 +242,19 @@ public class UIProfilePanel : MonoBehaviour
 		ScreenshotTaker.TakeScreenshot(patchPlayer, "Screenshot_1.png");
 		//ShowProfiles();
 	}
+
+	private bool HaveProfileName(string name)
+	{
+		foreach (var item in playersProfiles)
+		{
+			if (item.PlayerName == name)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public void SureForDeleteProfile()
 	{
 		messagePanel.Show("Удаление профиля", 
