@@ -11,7 +11,6 @@ public class UIMessagePanel : MonoBehaviour
 	[SerializeField] private Button buttonCancel;
 	private Action<bool> OnClose;
 
-
 	void Start()
 	{
 	}
@@ -20,6 +19,7 @@ public class UIMessagePanel : MonoBehaviour
 	{
 
 	}
+
 	public void Show(string title, string descr, Action<bool> _onClose = null)
 	{
 		titleText.text = title;
@@ -27,16 +27,19 @@ public class UIMessagePanel : MonoBehaviour
 		gameObject.SetActive(true);
 		OnClose = _onClose;
 	}
+
 	private void Hide()
 	{
 		gameObject.SetActive(false);
 	}
+
 	public void ButtonOkPressed()
 	{
 		Hide();
 		OnClose?.Invoke(true);
 		OnClose = null;
 	}
+
 	public void ButtonCancelPressed()
 	{
 		Hide();

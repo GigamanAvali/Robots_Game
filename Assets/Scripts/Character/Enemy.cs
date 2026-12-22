@@ -26,6 +26,9 @@ public class Enemy : BaseEntity
 	//Стейты поведения
 	private bool playerInSightRange, playerInAttackRange = false;
 	[SerializeField] private float sightRange = 15;
+	//[SerializeField] private float sightRangeEasy = 15;
+	//[SerializeField] private float sightRangeMedium = 15;
+	//[SerializeField] private float sightRangeHard = 15;
 	[SerializeField] private float attackRange = 7;
     [SerializeField] private float hemiSphereAngle = 30; //угол видимости 
     [SerializeField] private LayerMask playerMask;

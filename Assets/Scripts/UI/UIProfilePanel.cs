@@ -257,13 +257,21 @@ public class UIProfilePanel : MonoBehaviour
 
 	public void SureForDeleteProfile()
 	{
-		messagePanel.Show("Удаление профиля", 
-		$"Вы уверены что хотите удалить профиль игрока {curPlayerItem.Profile.PlayerName}",
-		(success) =>
-		{
-			if (success)
-				DeleteProfile();
-		});
+		messagePanel.Show("Удаление профиля",
+		$"Вы уверены что хотите удалить профиль игрока {curPlayerItem.Profile.PlayerName} ?",
+		CheckSuccess);
+		//(success) =>
+		//{
+		//	if (success)
+		//		DeleteProfile();
+		//});
+	}
+
+	private void CheckSuccess(bool onClose)
+	{
+		//Debug.Log("CheckSuccess " + onClose);
+		if (onClose)
+			DeleteProfile();
 	}
 
 	private void DeleteProfile()
