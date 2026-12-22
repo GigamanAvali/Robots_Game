@@ -267,10 +267,10 @@ public class UIProfilePanel : MonoBehaviour
 		//});
 	}
 
-	private void CheckSuccess(bool onClose)
+	private void CheckSuccess(bool success)
 	{
-		//Debug.Log("CheckSuccess " + onClose);
-		if (onClose)
+		//Debug.Log("CheckSuccess " + success);
+		if (success)
 			DeleteProfile();
 	}
 
